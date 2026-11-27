@@ -29,43 +29,96 @@ if (menuBtn && mobileMenu) {
 
 const launchDate = new Date(2026, 10, 19, 0, 0, 0).getTime();
 
+let countdownInterval = null;
+
+const daysElement = document.getElementById("days");
+const hoursElement = document.getElementById("hours");
+const minutesElement = document.getElementById("minutes");
+const secondsElement = document.getElementById("seconds");
+
+// Find existing countdown elements without changing the HTML
+const countdownSection = daysElement?.closest(".mb-10");
+const countdownLabel = countdownSection?.querySelector("p");
+const countdownDisplay = countdownSection?.querySelector(".flex");
+
+function showLaunchMessage() {
+    // Stop the countdown
+    if (countdownInterval !== null) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+
+    // Change the heading
+    if (countdownLabel) {
+        countdownLabel.textContent = "NOW PLAYING";
+    }
+
+    // Replace countdown boxes with launch message
+    if (countdownDisplay) {
+        countdownDisplay.innerHTML = `
+            <p class="text-3xl md:text-4xl font-extrabold
+                      text-fuchsia-400 tracking-widest">
+                OUT NOW 🎮
+            </p>
+        `;
+    }
+}
+
 function updateCountdown() {
+
     const now = new Date().getTime();
     const difference = launchDate - now;
 
-    const daysElement = document.getElementById("days");
-    const hoursElement = document.getElementById("hours");
-    const minutesElement = document.getElementById("minutes");
-    const secondsElement = document.getElementById("seconds");
-
-    if (!daysElement || !hoursElement || !minutesElement || !secondsElement) {
-        return;
-    }
-
+    // Check whether the launch date has passed
     if (difference <= 0) {
-        daysElement.textContent = "00";
-        hoursElement.textContent = "00";
-        minutesElement.textContent = "00";
-        secondsElement.textContent = "00";
+        showLaunchMessage();
         return;
     }
 
-    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((difference / (1000 * 60)) % 60);
-    const seconds = Math.floor((difference / 1000) % 60);
+    // Calculate remaining time
+    const days = Math.floor(
+        difference / (1000 * 60 * 60 * 24)
+    );
 
-    daysElement.textContent = String(days).padStart(2, "0");
-    hoursElement.textContent = String(hours).padStart(2, "0");
-    minutesElement.textContent = String(minutes).padStart(2, "0");
-    secondsElement.textContent = String(seconds).padStart(2, "0");
+    const hours = Math.floor(
+        (difference / (1000 * 60 * 60)) % 24
+    );
+
+    const minutes = Math.floor(
+        (difference / (1000 * 60)) % 60
+    );
+
+    const seconds = Math.floor(
+        (difference / 1000) % 60
+    );
+
+    // Update countdown display
+    if (daysElement && hoursElement &&
+        minutesElement && secondsElement) {
+
+        daysElement.textContent = String(days).padStart(2, "0");
+        hoursElement.textContent = String(hours).padStart(2, "0");
+        minutesElement.textContent = String(minutes).padStart(2, "0");
+        secondsElement.textContent = String(seconds).padStart(2, "0");
+
+    }
 }
 
-updateCountdown();
-setInterval(updateCountdown, 1000);
+// Check immediately when the page loads
+if (countdownLabel && countdownDisplay &&
+    daysElement && hoursElement &&
+    minutesElement && secondsElement) {
+
+    updateCountdown();
+
+    // Start interval only if the launch date is still in the future
+    if (launchDate > new Date().getTime()) {
+        countdownInterval = setInterval(updateCountdown, 1000);
+    }
+}
 
 
-/*  CHARACTER QUIZ */
+/* CHARACTER QUIZ */
 
 const quizQuestions = [
     {
@@ -224,8 +277,6 @@ if (startQuiz && quizArea && quizQuestion && quizOptions &&
 
 /* HEIST GENERATOR */
 
-// Only ONE declaration of each variable
-
 const heistLocations = [
     "The Grand Diamond Hotel",
     "Vice City National Bank",
@@ -359,7 +410,6 @@ function playWantedRound() {
 
     wantedEvent.textContent = wantedEvents[eventIndex];
 
-    // Helpful events reduce the wanted level.
     if (eventIndex === 2 || eventIndex === 4 || eventIndex === 5) {
         wantedLevel = Math.max(0, wantedLevel - 1);
         survivalScore += 20;
@@ -394,7 +444,8 @@ if (startWanted && wantedGame && wantedStars && wantedStatus &&
     restartWanted.addEventListener("click", startWantedGame);
 }
 
-// BACK TO TOP BUTTON
+
+/* BACK TO TOP BUTTON */
 
 const backToTop = document.getElementById("back-to-top");
 
@@ -430,7 +481,9 @@ window.addEventListener("load", function () {
     }
 });
 
-// SCROLL REVEAL ANIMATION
+
+/* SCROLL REVEAL ANIMATION */
+
 const revealElements = document.querySelectorAll(
     "section, .character-card, .tool-card"
 );
